@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: auth_postgres
+    environment:
+      POSTGRES_USER: authuser
+      POSTGRES_PASSWORD: authpass123
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    container_name: auth_backend
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: authuser
+      DATABASE_PASSWORD: authpass123
+      DATABASE_NAME: authdb
+      JWT_ACCESS_SECRET: supersecretaccesskey32characters1
+      JWT_REFRESH_SECRET: supersecretrefreshkey32characters
+    depends_on:
+      - postgres
+    restart: on-failure
+
+  frontend:
+    build: ./frontend
+    container_name: auth_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://backend:3001
+    depends_on:
+      - backend
+    restart: on-failure
