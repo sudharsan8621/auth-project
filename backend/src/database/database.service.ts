@@ -9,7 +9,7 @@ export class DatabaseService implements OnModuleInit {
     await this.connectWithRetry();
   }
 
-  private async connectWithRetry(retries = 10) {
+  private async connectWithRetry(retries = 30) {
     for (let i = 0; i < retries; i++) {
       try {
         this.pool = new Pool({
@@ -24,8 +24,8 @@ export class DatabaseService implements OnModuleInit {
         await this.initTables();
         return;
       } catch (err) {
-        console.log('Database connection failed, retrying in 3s... (' + (i+1) + '/' + retries + ')');
-        await new Promise(r => setTimeout(r, 3000));
+        console.log('Waiting for database... (' + (i+1) + '/' + retries + ')');
+        await new Promise(r => setTimeout(r, 2000));
       }
     }
     throw new Error('Could not connect to database');

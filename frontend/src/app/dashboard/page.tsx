@@ -6,12 +6,31 @@ import {getProfile, logout} from '@/lib/api';
 export default function Dashboard() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getProfile().then(res => {
-      if (res.id) setUser(res);
-      else router.push('/signin');
-    });
+    const fetchProfile = async () => {
+      try {
+        const res = await getProfile();
+        console.log('Dashboard - Profile result:', res);
+        
+        if (res && (res.id || res.email)) {
+          setUser(res);
+        } else if (res && res.success === false) {
+          console.log('Not authenticated, redirecting...');
+          router.push('/signin');
+        } else {
+          setUser(res);
+        }
+      } catch (err) {
+        console.error('Dashboard error:', err);
+        router.push('/signin');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchProfile();
   }, [router]);
 
   const handleLogout = async () => {
@@ -19,7 +38,25 @@ export default function Dashboard() {
     router.push('/signin');
   };
 
-  if (!user) return <div className="container"><div className="card">Loading...</div></div>;
+  if (loading) {
+    return (
+      <div className="container">
+        <div className="card">
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="container">
+        <div className="card">
+          <p>Not authenticated. Redirecting...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard">
@@ -29,8 +66,9 @@ export default function Dashboard() {
       </header>
       <div className="content">
         <div className="welcome">
-          <h2>Welcome, {user.firstName}!</h2>
+          <h2>Welcome, {user.firstName || user.first_name || 'User'}!</h2>
           <p>Email: {user.email}</p>
+          <p>Name: {user.firstName || user.first_name} {user.lastName || user.last_name}</p>
         </div>
       </div>
     </div>

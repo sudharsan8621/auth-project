@@ -14,9 +14,17 @@ export default function SignIn() {
     e.preventDefault();
     setLoading(true);
     setError('');
+    
+    console.log('Submitting signin:', form);
     const res = await signIn(form);
-    if (res.success) router.push('/dashboard');
-    else setError(res.message || 'Login failed');
+    console.log('Signin response:', res);
+    
+    if (res.success) {
+      console.log('Signin successful, redirecting to dashboard...');
+      window.location.href = '/dashboard';
+    } else {
+      setError(res.message || res.error || 'Login failed');
+    }
     setLoading(false);
   };
 

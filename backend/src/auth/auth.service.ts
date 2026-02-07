@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/
 import { UsersService } from '../users/users.service';
 import { TokenService } from '../token/token.service';
 import { ValidationService } from '../validation/validation.service';
+import { CryptoService } from '../crypto/crypto.service';
 
 @Injectable()
 export class AuthService {
@@ -9,6 +10,7 @@ export class AuthService {
     private users: UsersService,
     private tokens: TokenService,
     private validation: ValidationService,
+    private crypto: CryptoService,
   ) {}
 
   async signUp(data: { email: string; password: string; firstName: string; lastName: string }) {
@@ -52,6 +54,17 @@ export class AuthService {
     const user = await this.users.findById(userId);
     if (!user) throw new UnauthorizedException('User not found');
     return { id: user.id, email: user.email, firstName: user.first_name, lastName: user.last_name };
+  }
+
+  async getProfileFromToken(token: string) {
+    const secret = process.env.JWT_ACCESS_SECRET || 'supersecretaccesskey32characters1';
+    const payload = this.crypto.verifyJwt(token, secret);
+    
+    if (!payload) {
+      throw new UnauthorizedException('Invalid token');
+    }
+    
+    return this.getProfile(payload.userId);
   }
 
   getExpiries() {
